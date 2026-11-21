@@ -377,12 +377,31 @@
 % склонения {цифра}{страница}{страницы}{страниц}
 \makeatletter
 \newcommand{\declension}[4]{%
-	\@tempcnta=#1\relax
-	\ifnum\@tempcnta=1 #2\else
-	\ifnum\@tempcnta>1
-	\ifnum\@tempcnta<5 #3\else#4\fi
-	\else#4\fi
-	\fi
+    \@tempcnta=#1\relax
+    % Вычисляем остаток от деления на 100 (mod 100)
+    \@tempcntb=\@tempcnta
+    \divide\@tempcntb by 100
+    \multiply\@tempcntb by -100
+    \advance\@tempcntb by \@tempcnta
+    % Если остаток от 11 до 14 включительно — сразу 3-й вариант (родительный падеж мн. ч.)
+    \ifnum\@tempcntb>10
+    \ifnum\@tempcntb<15 #4\else\declension@ten{#2}{#3}{#4}\fi
+    \else
+    \declension@ten{#2}{#3}{#4}%
+    \fi
+}
+
+% Вспомогательный макрос для проверки последней цифры (mod 10)
+\newcommand{\declension@ten}[3]{%
+    \@tempcntb=\@tempcnta
+    \divide\@tempcntb by 10
+    \multiply\@tempcntb by -10
+    \advance\@tempcntb by \@tempcnta
+    \ifnum\@tempcntb=1 #1\else
+    \ifnum\@tempcntb>1
+    \ifnum\@tempcntb<5 #2\else #3\fi
+    \else #3\fi
+    \fi
 }
 \makeatother
 
